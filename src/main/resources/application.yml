@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: creditcard-transactions-operations
+  mvc:
+    problemdetails:
+      enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    streams:
+      application-id: ${KAFKA_STREAMS_APP_ID:creditcard-top-buyers-streams}
+      auto-startup: ${KAFKA_STREAMS_AUTO_STARTUP:false}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+
+app:
+  ranking:
+    topic: ${APP_TRANSACTIONS_TOPIC:transacoes-credito}
+    dlt-topic: ${APP_TRANSACTIONS_DLT_TOPIC:transacoes-credito.DLT}
+    window-minutes: 60
+    max-results: 1000
+    redis-key: ranking:top-buyers:60m

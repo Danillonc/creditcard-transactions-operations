@@ -1,0 +1,68 @@
+asyncapi: 3.0.0
+info:
+  title: Credit Card Transactions Stream Contract
+  version: 0.1.0-draft
+  description: >
+    DRAFT CONTRACT (SDD Gate 1 pending approval).
+    Event contract consumed by the Kafka Streams topology to compute
+    60-minute rolling spend per client.
+
+channels:
+  transacoesCredito:
+    address: transacoes-credito
+    messages:
+      creditCardTransactionEvent:
+        $ref: '#/components/messages/CreditCardTransactionEvent'
+
+  transacoesCreditoDlt:
+    address: transacoes-credito.DLT
+    messages:
+      poisonPillEvent:
+        $ref: '#/components/messages/CreditCardTransactionEvent'
+
+operations:
+  consumeCreditCardTransaction:
+    action: receive
+    channel:
+      $ref: '#/channels/transacoesCredito'
+    summary: Consume credit card purchase events for 60-minute windowed aggregation
+
+components:
+  messages:
+    CreditCardTransactionEvent:
+      name: CreditCardTransactionEvent
+      title: Credit Card Transaction Event
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/CreditCardTransactionPayload'
+
+  schemas:
+    CreditCardTransactionPayload:
+      type: object
+      required:
+        - id
+        - clientId
+        - merchantId
+        - amount
+        - timestamp
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique transaction/event identifier used as idempotency key.
+        clientId:
+          type: string
+          minLength: 1
+          description: Opaque non-PII client identifier (partition key).
+        merchantId:
+          type: string
+          minLength: 1
+          description: Opaque merchant identifier.
+        amount:
+          type: number
+          exclusiveMinimum: 0
+          description: Monetary value of the transaction (SUM metric for 60-minute ranking).
+        timestamp:
+          type: string
+          format: date-time
+          description: Event timestamp in UTC ISO-8601 used as Kafka Streams event-time.

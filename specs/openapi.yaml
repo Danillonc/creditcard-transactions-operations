@@ -1,0 +1,120 @@
+openapi: 3.1.0
+info:
+  title: Credit Card Top Buyers Ranking API
+  version: 0.1.0-draft
+  description: >
+    DRAFT CONTRACT (SDD Gate 1 pending approval).
+    Low-latency query API exposing the Top 1000 credit card buyers
+    aggregated over the last 60 minutes from materialized Redis ZSET data.
+
+paths:
+  /top-compradores:
+    get:
+      operationId: getTopBuyers
+      summary: List top buyers in the last 60 minutes
+      description: >
+        Returns up to 1000 buyers ordered descending by total credit card spend
+        within the last 60-minute rolling window.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of buyers to return (default 1000, max 1000).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 1000
+      responses:
+        '200':
+          description: Top buyers ranking retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopBuyersResponse'
+        '400':
+          description: Invalid query parameter
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Unexpected internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '503':
+          description: Materialized ranking store unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+components:
+  schemas:
+    TopBuyersResponse:
+      type: object
+      required:
+        - windowMinutes
+        - generatedAt
+        - totalReturned
+        - buyers
+      properties:
+        windowMinutes:
+          type: integer
+          example: 60
+        generatedAt:
+          type: string
+          format: date-time
+          example: "2026-12-30T18:45:00Z"
+        totalReturned:
+          type: integer
+          minimum: 0
+          maximum: 1000
+        buyers:
+          type: array
+          items:
+            $ref: '#/components/schemas/BuyerRankingItem'
+
+    BuyerRankingItem:
+      type: object
+      required:
+        - rank
+        - clientId
+        - totalAmount
+      properties:
+        rank:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          example: 1
+        clientId:
+          type: string
+          description: Opaque non-PII client identifier (never CPF/email/PAN).
+          example: "cli-9f8e7d6c"
+        totalAmount:
+          type: number
+          format: double
+          minimum: 0
+          example: 15420.50
+
+    ProblemDetail:
+      type: object
+      description: RFC 7807 Problem Details for HTTP APIs
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
