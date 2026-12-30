@@ -3,7 +3,7 @@
 - **Feature Slug:** `top-buyers-ranking`
 - **Spec Reference:** `specs/top-buyers-ranking/spec.md` (Approved — SDD Gate 1)
 - **Architecture Reference:** `docs/architecture.md` (Hexagonal — Ports & Adapters)
-- **Status:** Pending Approval (SDD Gate 2)
+- **Status:** Approved (SDD Gate 2)
 
 ---
 

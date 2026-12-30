@@ -8,7 +8,7 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
     streams:
       application-id: ${KAFKA_STREAMS_APP_ID:creditcard-top-buyers-streams}
-      auto-startup: ${KAFKA_STREAMS_AUTO_STARTUP:false}
+      auto-startup: ${KAFKA_STREAMS_AUTO_STARTUP:true}
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -31,3 +31,6 @@ app:
     window-minutes: 60
     max-results: 1000
     redis-key: ranking:top-buyers:60m
+    dedup-ttl-minutes: 65
+    max-future-skew-minutes: 5
+    punctuation-interval-seconds: 60
