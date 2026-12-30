@@ -1,9 +1,8 @@
 asyncapi: 3.0.0
 info:
   title: Credit Card Transactions Stream Contract
-  version: 0.1.0-draft
+  version: 1.0.0
   description: >
-    DRAFT CONTRACT (SDD Gate 1 pending approval).
     Event contract consumed by the Kafka Streams topology to compute
     60-minute rolling spend per client.
 

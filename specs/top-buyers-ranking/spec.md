@@ -1,8 +1,8 @@
 # Feature Specification: Real-Time Top 1000 Credit Card Buyers Ranking (60-Minute Window)
 
 - **Feature Slug:** `top-buyers-ranking`
-- **Status:** Pending Approval (SDD Gate 1)
-- **Contracts:** `specs/openapi.yaml` (`1.0.0` proposed), `specs/asyncapi.yaml` (`1.0.0` proposed)
+- **Status:** Approved (SDD Gate 1)
+- **Contracts:** `specs/openapi.yaml` (`1.0.0`), `specs/asyncapi.yaml` (`1.0.0`)
 - **Architecture Reference:** `docs/architecture.md` (Hexagonal — Ports & Adapters)
 
 ---

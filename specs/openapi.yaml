@@ -1,9 +1,8 @@
 openapi: 3.1.0
 info:
   title: Credit Card Top Buyers Ranking API
-  version: 0.1.0-draft
+  version: 1.0.0
   description: >
-    DRAFT CONTRACT (SDD Gate 1 pending approval).
     Low-latency query API exposing the Top 1000 credit card buyers
     aggregated over the last 60 minutes from materialized Redis ZSET data.
 
