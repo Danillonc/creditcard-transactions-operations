@@ -64,4 +64,4 @@ components:
         timestamp:
           type: string
           format: date-time
-          description: Event timestamp in UTC ISO-8601 used as Kafka Streams event-time.
+          description: Event timestamp in ISO-8601 with timezone offset (e.g. Z or -03:00), normalized to UTC Instant as Kafka Streams event-time.

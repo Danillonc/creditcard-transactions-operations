@@ -196,6 +196,32 @@ class TopBuyersStreamTopologyTest {
         assertThat(meterRegistry.counter(RankingMetrics.CLIENTS_EVICTED).count()).isEqualTo(1.0d);
     }
 
+    @Test
+    void shouldAcceptBrazilOffsetTimestampAndExtractEventTime() {
+        // BASE_TIME = 2026-12-30T10:00:00Z == 2026-12-30T07:00:00-03:00 (America/Sao_Paulo)
+        String json = """
+                {
+                  "id": "%s",
+                  "clientId": "cli-br",
+                  "merchantId": "mrc-10",
+                  "amount": 125.50,
+                  "timestamp": "2026-12-30T07:00:00-03:00"
+                }
+                """.formatted(UUID.randomUUID());
+
+        ObjectMapper objectMapper = JsonMapper.builder().build();
+        TransactionTimestampExtractor extractor = new TransactionTimestampExtractor(objectMapper);
+        org.apache.kafka.clients.consumer.ConsumerRecord<Object, Object> consumerRecord =
+                new org.apache.kafka.clients.consumer.ConsumerRecord<>(
+                        INPUT_TOPIC, 0, 0L, "cli-br", json.getBytes(StandardCharsets.UTF_8)
+                );
+        assertThat(extractor.extract(consumerRecord, 0L)).isEqualTo(BASE_TIME.toEpochMilli());
+
+        inputTopic.pipeInput("cli-br", json.getBytes(StandardCharsets.UTF_8), BASE_TIME);
+        assertThat(rankingUseCase.scores.get("cli-br")).isEqualTo(Money.positive(new BigDecimal("125.50")));
+        assertThat(dltTopic.isEmpty()).isTrue();
+    }
+
     private void sendEvent(String clientId, UUID id, String merchantId, String amount, Instant timestamp) {
         String json = """
                 {

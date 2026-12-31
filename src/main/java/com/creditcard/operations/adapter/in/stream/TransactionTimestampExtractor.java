@@ -5,7 +5,7 @@ import org.apache.kafka.streams.processor.TimestampExtractor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.Objects;
 
 public class TransactionTimestampExtractor implements TimestampExtractor {
@@ -23,7 +23,7 @@ public class TransactionTimestampExtractor implements TimestampExtractor {
                 JsonNode root = objectMapper.readTree(payload);
                 JsonNode tsNode = root != null ? root.get("timestamp") : null;
                 if (tsNode != null && tsNode.isString()) {
-                    return Instant.parse(tsNode.asString()).toEpochMilli();
+                    return OffsetDateTime.parse(tsNode.asString()).toInstant().toEpochMilli();
                 }
             } catch (RuntimeException ignored) {
                 // Fall back to record timestamp so poison pills reach the processor and route to DLT.
